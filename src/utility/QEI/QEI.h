@@ -178,6 +178,20 @@ public:
      */
     QEI(PinName channelA, PinName channelB, PinName index, int pulsesPerRev, Encoding encoding = X2_ENCODING);
 
+	/**
+     * Reset the encoder pulses.
+     *
+     * Sets the pulses count to zero.
+     */
+    void resetPulses(void);
+	
+	/**
+     * Reset the encoder revolutions.
+     *
+     * Sets the revolutions count to zero.
+     */
+    void resetRevolutions(void);
+	
     /**
      * Reset the encoder.
      *
@@ -209,12 +223,25 @@ public:
     int getRevolutions(void);
 
     /**
-     * Set the ecoding type of the encoder.
+     * Set the encoding type of the encoder.
      * 
      * Changes the type of encoding used by the encoder from the default X2_ENCODING.
      */
     void setEncoding(Encoding encoding);
-
+	
+	 /**
+     * Attach the interupt to pin index
+     * 
+     */
+	void attachIndex();
+	
+	 /**
+     * Attach the interupt to pin index
+     * 
+     * The Pin Index can be used for another hardware interrupt
+     */
+	void detachIndex();
+	
 private:
 
     /**
@@ -237,8 +264,10 @@ private:
 
     mbed::InterruptIn channelA_;
     mbed::InterruptIn channelB_;
-    mbed::InterruptIn index_;
-
+	
+	PinName pinIndex_;
+	std::unique_ptr<mbed::InterruptIn> index_;
+	
     int          pulsesPerRev_;
     int          prevState_;
     int          currState_;

@@ -132,11 +132,9 @@ QEI::QEI(PinName channelA,
          PinName channelB,
          PinName index,
          int pulsesPerRev,
-         Encoding encoding) : channelA_(channelA), channelB_(channelB),
-        index_(index) {
+         Encoding encoding) : channelA_(channelA), channelB_(channelB) {
 
-    pulses_       = 0;
-    revolutions_  = 0;
+	reset();
     pulsesPerRev_ = pulsesPerRev;
     encoding_     = encoding;
 
@@ -150,9 +148,40 @@ QEI::QEI(PinName channelA,
 
     setEncoding(encoding);
     //Index is optional.
-    if (index !=  NC) {
-        index_.rise(mbed::callback(this, &QEI::index));
+	pinIndex_=index;
+    if (pinIndex_ !=  NC) {
+		attachIndex();
     }
+
+}
+
+void QEI::attachIndex(){
+	if(index_){
+		detachIndex();
+	}
+		
+	index_ = std::make_unique<mbed::InterruptIn>(pinIndex_);		 
+    index_->rise(mbed::callback(this, &QEI::index));
+	resetRevolutions();
+}
+
+void QEI::detachIndex(){
+	if(index_){
+		index_->disable_irq();
+		index_.reset();		
+	} 
+	resetRevolutions();
+}
+
+void QEI::resetPulses(void) {
+
+    pulses_      = 0;
+
+}
+
+void QEI::resetRevolutions(void) {
+
+    revolutions_      = 0;
 
 }
 
@@ -177,7 +206,9 @@ int QEI::getPulses(void) {
 
 int QEI::getRevolutions(void) {
 
-    return revolutions_;
+	if(index_)
+		return revolutions_;
+	return 0;
 
 }
 
@@ -185,6 +216,7 @@ void QEI::setEncoding(Encoding encoding) {
     //X2 encoding uses interrupts on only channel A.
     //X4 encoding uses interrupts on      channel A,
     //and on channel B.
+
     channelA_.rise(mbed::callback(this, &QEI::encode));
     if(encoding != X1_ENCODING){
         channelA_.fall(mbed::callback(this, &QEI::encode));
@@ -196,7 +228,11 @@ void QEI::setEncoding(Encoding encoding) {
     if (encoding == X4_ENCODING) {
         channelB_.rise(mbed::callback(this, &QEI::encode));
         channelB_.fall(mbed::callback(this, &QEI::encode));
-    }
+    }else
+	{// reset the callback if setencoding was called previously with X4_ENCODING
+		channelB_.rise(0);
+        channelB_.fall(0);
+	}
 }
 
 // +-------------+
