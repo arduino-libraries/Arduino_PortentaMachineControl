@@ -179,6 +179,13 @@ public:
     QEI(PinName channelA, PinName channelB, PinName index, int pulsesPerRev, Encoding encoding = X2_ENCODING);
 
 	/**
+     * @brief Destruct the QEI object.
+     *
+     * This destructor releases any resources used by the QEI object.
+     */
+	~QEI();
+	
+	/**
      * Reset the encoder pulses.
      *
      * Sets the pulses count to zero.

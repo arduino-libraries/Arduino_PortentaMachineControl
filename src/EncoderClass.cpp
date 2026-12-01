@@ -24,7 +24,10 @@ EncoderClass::EncoderClass(PinName enc0_A_pin, PinName enc0_B_pin, PinName enc0_
 }
 
 EncoderClass::~EncoderClass()
-{ }
+{
+	deleteEncoder(0);
+	deleteEncoder(1);
+}
 
 void EncoderClass::createEncoder(int channel, QEI::Encoding encoding ){
 	 switch (channel) {

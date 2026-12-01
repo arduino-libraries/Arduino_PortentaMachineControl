@@ -155,6 +155,11 @@ QEI::QEI(PinName channelA,
 
 }
 
+QEI::~QEI()
+{
+	detachIndex();
+}
+
 void QEI::attachIndex(){
 	if(index_){
 		detachIndex();
