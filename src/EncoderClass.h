@@ -128,7 +128,7 @@ public:
 	/**
      * @brief detach the Pin Index of the QEI for encoder
      * 
-     * This method detach the pin index from the QEI then this optionnal pin can be used to manage another interrupt
+     * This method detach the pin index from the QEI then this optional pin can be used to manage another interrupt
      * 
      * @param channel The encoder channel (0 or 1) to be detach.
      */
