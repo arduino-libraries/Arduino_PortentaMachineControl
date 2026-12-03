@@ -39,12 +39,14 @@ public:
      * @param enc0_A_pin Pin assignment for encoder 0 channel A (default: PJ_8).
      * @param enc0_B_pin Pin assignment for encoder 0 channel B (default: PH_12).
      * @param enc0_I_pin Pin assignment for encoder 0 Index channel (default: PH_11).
-     * @param enc1_A_pin Pin assignment for encoder 1 channel A (default: PC_13).
+     * @param enable_Enc0 to know if the Encoder 0 should be created.
+	 * @param enc1_A_pin Pin assignment for encoder 1 channel A (default: PC_13).
      * @param enc1_B_pin Pin assignment for encoder 1 channel B (default: PI_7).
      * @param enc1_I_pin Pin assignment for encoder 1 Index channel (default: PJ_10).
+	 * @param enable_Enc0 to know if the Encoder 1 should be created.	 
      */
-    EncoderClass(PinName enc0_A_pin = MC_ENC_0A_PIN, PinName enc0_B_pin = MC_ENC_0B_PIN, PinName enc0_I_pin = MC_ENC_0I_PIN,
-                 PinName enc1_A_pin = MC_ENC_1A_PIN, PinName enc1_B_pin = MC_ENC_1B_PIN, PinName enc1_I_pin = MC_ENC_1I_PIN);
+    EncoderClass(PinName enc0_A_pin = MC_ENC_0A_PIN, PinName enc0_B_pin = MC_ENC_0B_PIN, PinName enc0_I_pin = MC_ENC_0I_PIN,bool enable_Enc0=true,
+                 PinName enc1_A_pin = MC_ENC_1A_PIN, PinName enc1_B_pin = MC_ENC_1B_PIN, PinName enc1_I_pin = MC_ENC_1I_PIN,bool enable_Enc1=true);
 
     /**
      * @brief Destruct the EncoderClass object.
@@ -103,10 +105,56 @@ public:
      * @param encoding The encoding type.
      */
     void setEncoding(int channel, QEI::Encoding encoding);
+	
+	/**
+     * @brief Create the QEI for encoder
+     * 
+     * This method create the QEI encoder
+     * 
+     * @param channel The encoder channel (0 or 1) to be created.
+     * @param encoding The encoding type.
+     */
+    void createEncoder(int channel, QEI::Encoding encoding = QEI::X2_ENCODING);
+	
+	/**
+     * @brief delete the QEI for encoder
+     * 
+     * This method delete the QEI encoder then the pin can be used for hardware interrupt
+     * 
+     * @param channel The encoder channel (0 or 1) to be delete.
+     */
+    void deleteEncoder(int channel);
+	
+	/**
+     * @brief detach the Pin Index of the QEI for encoder
+     * 
+     * This method detach the pin index from the QEI then this optional pin can be used to manage another interrupt
+     * 
+     * @param channel The encoder channel (0 or 1) to be detach.
+     */
+    void detachIndexEncoder(int channel);
+	
+		/**
+     * @brief attach the Pin Index of the QEI for encoder
+     * 
+     * This method attach the pin index from the QEI 
+     * 
+     * @param channel The encoder channel (0 or 1) to be attach.
+     */
+    void attachIndexEncoder(int channel);
 
 private:
-    QEI _enc0;  // QEI object for encoder 0
-    QEI _enc1;  // QEI object for encoder 1
+ 
+	PinName enc0_A_pin_;//pin name for channel A encoder 0
+	PinName enc0_B_pin_;//pin name for channel B encoder 0
+	PinName enc0_I_pin_;//pin name for index encoder 0
+	std::unique_ptr<QEI> _enc0;// QEI object for encoder 0
+	
+    PinName enc1_A_pin_;//pin name for channel A encoder 1
+	PinName enc1_B_pin_;//pin name for channel B encoder 1
+	PinName enc1_I_pin_;//pin name for index encoder 1
+
+	std::unique_ptr<QEI> _enc1;// QEI object for encoder 1
 };
 
 extern EncoderClass MachineControl_Encoders;
