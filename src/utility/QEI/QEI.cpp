@@ -164,9 +164,11 @@ void QEI::attachIndex(){
 	if(index_){
 		detachIndex();
 	}
-		
-	index_ = std::make_unique<mbed::InterruptIn>(pinIndex_);		 
-    index_->rise(mbed::callback(this, &QEI::index));
+	if(pinIndex_ !=  NC)
+	{		
+		index_ = std::make_unique<mbed::InterruptIn>(pinIndex_);		 
+		index_->rise(mbed::callback(this, &QEI::index));
+	}
 	resetRevolutions();
 }
 
